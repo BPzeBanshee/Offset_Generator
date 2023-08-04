@@ -17,7 +17,7 @@ if selected == true
         }
     
     // Mouse move
-    if device_mouse_check_button(0,mb_left)//keyboard_check(vk_shift)
+    if device_mouse_check_button(0,mb_left)
         {
         if xx == 0 && yy == 0
             {
@@ -39,9 +39,5 @@ if selected == true
         image_blend = c_white;
         }
         
-    if keyboard_check_pressed(vk_delete)
-        {
-        instance_destroy();
-        }
+    if keyboard_check_pressed(vk_delete) then instance_destroy();
     }
-

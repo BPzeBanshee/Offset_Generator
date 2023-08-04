@@ -5,8 +5,7 @@ if keyboard_check_pressed(vk_escape)
     }
 if keyboard_check_pressed(vk_f1)
     {
-    var txt;
-    txt = 
+    var txt = 
 @"ESC = Quit
 F1 = Show This Window
 F2 = Restart
@@ -31,7 +30,7 @@ CTRL + Arrows = 1 pixel move per button press
 CTRL + C/V = Copy/Paste setpiece
 ENTER = rename setpiece (will appear as given name in generated code)
 DEL = Delete setpiece";
-    event_user(0);
+    fullscreen_kludge();
     show_message(txt);
     }
 if keyboard_check_pressed(vk_f2)
@@ -44,16 +43,8 @@ if keyboard_check_pressed(vk_f4)
     }
     
 // Load/Save Project File (GM blob, wouldn't recommend for games but real convenient here)
-if keyboard_check_pressed(vk_f5)
-    {
-    event_user(0);
-    alarm[1] = 3; // Load
-    }
-if keyboard_check_pressed(vk_f6)
-    {
-    event_user(0);
-    alarm[2] = 3; // Save
-    }
+if keyboard_check_pressed(vk_f5) then project_load();
+if keyboard_check_pressed(vk_f6) then project_save();
 
 // VIEW CONTROL
 var cam = camera_get_active();
@@ -126,34 +117,20 @@ if mouse_wheel_down() && zoom > 1
 // Create Parent
 if keyboard_check_pressed(ord("1"))
     {
-    mx = mouse_x;
-    my = mouse_y;
-    event_user(0);
-    alarm[3] = 3;
+    parent_create(mouse_x,mouse_y);
     }
     
 // Create Setpiece
 if keyboard_check_pressed(ord("2"))
     {
-    mx = mouse_x;
-    my = mouse_y;
-    event_user(0);
-    alarm[4] = 3;
+    setpiece_create(mouse_x,mouse_y);
     }
     
 // Generate Offset Code
-if keyboard_check_pressed(vk_space)
-    {
-    event_user(0);
-    alarm[5] = 3;
-    }
+if keyboard_check_pressed(vk_space) then generate_code();
     
 // Rename an object
-if keyboard_check_pressed(vk_enter)
-    {
-    event_user(0);
-    alarm[6] = 3;
-    }
+if keyboard_check_pressed(vk_enter) then rename_instance();
     
 // Copy/Paste Setpieces
 // (Note: Only works with last selected, not multiple)
@@ -167,8 +144,8 @@ if keyboard_check(vk_control)
         }
     if keyboard_check_pressed(ord("V")) && inst == noone && spr != noone
         {
-        mx = mouse_x;
-        my = mouse_y;
+        var mx = mouse_x;
+        var my = mouse_y;
         var setpiece;
         setpiece = instance_create_depth(mx,my,0,obj_setpiece);
         setpiece.spr = spr;
@@ -224,7 +201,7 @@ if device_mouse_check_button_pressed(0,mb_right)
     }
     
 // Alpha pulse for child objects
-if a = 0
+if a == 0
     {
     image_alpha -= 0.025;
     if image_alpha < 0.025 then a = 1;
@@ -234,4 +211,3 @@ else
     image_alpha += 0.025;
     if image_alpha >= 0.5 then a = 0;
     }
-

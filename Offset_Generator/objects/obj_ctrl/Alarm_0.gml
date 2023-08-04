@@ -1,3 +1,6 @@
-/// @description  Hack to return to fullscreen after going windowed
-window_set_fullscreen(1);
-
+///@desc Hack to return to fullscreen after going windowed
+if full
+	{
+	window_set_fullscreen(true);
+	full = false;
+	}
