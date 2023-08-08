@@ -3,8 +3,12 @@
 TODO: arrayify parents, childs, sprites
 
 parents can have multiple setpieces
-project can have multiple parents
+
+project currently sets one parent and overrides,
+\ should support multiple parents
+
 all objects can have at least one sprite that may or may not be unique
+\ menu to pick from sprite array OR load new one would be cool
 
 DO NOT COUNT ON GM INDEXING, BETA 2023.8 REPLACES REALS WITH REFS
 */
@@ -12,10 +16,11 @@ DO NOT COUNT ON GM INDEXING, BETA 2023.8 REPLACES REALS WITH REFS
 inst = noone;
 parent = noone;
 selected = false;
+sprite_indexes = [];
+parent_ids = [];
 a = 0;
 
 // View control
-//window_set_size(display_get_width()*0.75,display_get_height()*0.75);
 zoom = 1;
 full = false;
 

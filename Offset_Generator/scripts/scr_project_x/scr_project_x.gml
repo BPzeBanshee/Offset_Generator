@@ -26,12 +26,13 @@ sprite_indexes = [];
 parent_ids = [];
 
 // read and generate sprite array
+// no subimages so we just save the number
 if variable_struct_exists(myjson,"sprite_map")
 	{
 	var mymap = myjson[$ "sprite_map"];
-	for (var i=0;i<variable_struct_names_count(mymap); i++)
+	for (var i=0; i<mymap; i++)
 		{
-		sprite_indexes[i] = sprite_add(mymap[$ string(i)],0,false,false,0,0);
+		sprite_indexes[i] = sprite_add(string(i)+".png",0,false,false,0,0);
 		}
 	}
 
@@ -43,8 +44,8 @@ if variable_struct_exists(myjson,"parent_map")
 	for (var i=0;i<variable_struct_names_count(mymap); i++)
 		{
 		m = mymap[$ string(i)];
-		o = instance_create_depth(m[$ "x"],m[$ "y"],1,obj_parent);
-		o.sprite_index = sprite_indexes[m[$ "spr_id"]];
+		o = instance_create_depth(m[$ "x"],m[$ "y"],2,obj_parent);
+		o.sprite_index = sprite_indexes[m[$ "sprite_id"]];
 		parent_ids[i] = o.id;
 		}
 	}
@@ -59,10 +60,23 @@ if variable_struct_exists(myjson,"setpiece_map")
 		m = mymap[$ string(i)];
 		o = instance_create_depth(m[$ "x"],m[$ "y"],1,obj_setpiece);
 		o.parent = parent_ids[m[$ "parent_id"]];
-		o.spr_id = m[$ "spr_id"];
+		o.spr_id = m[$ "sprite_id"];
 		o.sprite_index = sprite_indexes[o.spr_id];
 		}
 	}
+	
+// get view settings
+if variable_struct_exists(myjson,"view_map")
+	{
+	var viewmap = variable_struct_get(myjson,"view_map");
+	x = viewmap[$ "x"];
+	y = viewmap[$ "y"];
+	camera_set_view_pos(view_camera[0],x,y);
+	zoom = viewmap[$ "zoom"];
+	}
+	
+// select parent
+parent = array_last(parent_ids);
 	
 // clear memory
 delete mymap;
@@ -86,17 +100,39 @@ variable_struct_set(myjson,"sprite_map",array_length(sprite_indexes));
 
 // generate parent instance map
 var parentmap = {};
+var m = {};
 for (var i=0;i<array_length(parent_ids);i++)
 	{
-	parentmap[$ "x"] = parent_ids[i].x;
-	parentmap[$ "y"] = parent_ids[i].y;
-	parentmap[$ "name"] = parent_ids[i].name;
-	parentmap[$ "spr_id"] = parent_ids[i].spr_id;
+	m[$ "x"] = parent_ids[i].x;
+	m[$ "y"] = parent_ids[i].y;
+	m[$ "name"] = parent_ids[i].name;
+	m[$ "sprite_id"] = parent_ids[i].spr_id;
+	variable_struct_set(parentmap,string(i),m);
 	}
 variable_struct_set(myjson,"parent_map",parentmap);
 
 // generate setpiece instance map (TBA)
-//variable_struct_set(myjson,"setpiece_map",mymap);
+var setpiecemap = {};
+var s = {};
+var o;
+for (var i=0;i<instance_number(obj_setpiece);i++)
+	{
+	o = instance_find(obj_setpiece,i);
+	s[$ "x"] = o.x;
+	s[$ "y"] = o.y;
+	s[$ "name"] = o.name;
+	s[$ "parent_id"] = o.par_id;
+	s[$ "sprite_id"] = o.spr_id;
+	variable_struct_set(setpiecemap,string(i),s);
+	}
+variable_struct_set(myjson,"setpiece_map",setpiecemap);
+
+// get view settings
+var viewmap = {};
+viewmap[$ "x"] = x;
+viewmap[$ "y"] = y;
+viewmap[$ "zoom"] = zoom;
+variable_struct_set(myjson,"view_map",viewmap);
 
 // add to zip
 var myzip = zip_create();
@@ -111,6 +147,6 @@ zip_add_file(myzip,"project.json","project.json");
 zip_save(myzip,dir);
 
 delete parentmap;
-//delete setpiecemap;
+delete setpiecemap;
 delete myjson;
 }

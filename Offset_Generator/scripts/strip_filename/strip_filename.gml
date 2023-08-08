@@ -1,9 +1,6 @@
 /// @description strip_filename(string)
 /// @param string
-function strip_filename(argument0) {
-	var s;
-	s = argument0;
-
+function strip_filename(s) {
 	// Absolutely gross but it seems to work on Windows
 	/*if string_count("\",s) > 0
 	then do s = string_delete(s,1,1) 
@@ -22,7 +19,4 @@ function strip_filename(argument0) {
 
 	// Done!
 	return s;
-
-
-
 }

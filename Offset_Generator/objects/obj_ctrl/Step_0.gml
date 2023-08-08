@@ -47,71 +47,24 @@ if keyboard_check_pressed(vk_f5) then project_load();
 if keyboard_check_pressed(vk_f6) then project_save();
 
 // VIEW CONTROL
-var cam = camera_get_active();
 if !selected
     {
-    // Keyboard shift
-    if keyboard_check(vk_lcontrol)
-        {
-        if keyboard_check_pressed(vk_left) then x -= 1;
-        if keyboard_check_pressed(vk_right) then x += 1;
-        if keyboard_check_pressed(vk_up) then y -= 1;
-        if keyboard_check_pressed(vk_down) then y += 1;
-        }
-    else
-        {
-        if keyboard_check(vk_left) then x -= 1;
-        if keyboard_check(vk_right) then x += 1;
-        if keyboard_check(vk_up) then y -= 1;
-        if keyboard_check(vk_down) then y += 1;
-        }
-        
+	// VIEW CONTROL
+	var cam = view_camera[view_current];
+	if keyboard_check(ord("W")) then y -= 2;
+	if keyboard_check(ord("S")) then y += 2;
+	if keyboard_check(ord("A")) then x -= 2;
+	if keyboard_check(ord("D")) then x += 2;
 	camera_set_view_pos(cam,x,y);
     }
     
 // Keyboard Zoom
-if keyboard_check_pressed(ord("9"))
-    {
-	var wv = camera_get_view_width(cam);
-	var hv = camera_get_view_height(cam);
-	camera_set_view_size(cam,wv/2,hv/2);
-	x += wv;
-	y += hv;
-	camera_set_view_pos(cam,x,y);
-    zoom += 1;
-    }
-if keyboard_check_pressed(ord("0")) && zoom > 1
-    {
-	var wv = camera_get_view_width(cam);
-	var hv = camera_get_view_height(cam);
-    x -= wv/2;
-    y -= hv/2;
-	camera_set_view_size(cam,wv*2,hv*2);
-    camera_set_view_pos(cam,x,y);
-    zoom -= 1;
-    }
+if keyboard_check_pressed(ord("9")) then zoom_in();
+if keyboard_check_pressed(ord("0")) then zoom_out();
     
 // Mouse Zoom
-if mouse_wheel_up()
-    {
-	var wv = camera_get_view_width(cam);
-	var hv = camera_get_view_height(cam);
-	camera_set_view_size(cam,wv/2,hv/2);
-	x = mouse_x - wv/2;
-	y = mouse_y - hv/2;
-	camera_set_view_pos(cam,x,y);
-    zoom += 1;
-    }
-if mouse_wheel_down() && zoom > 1
-    {
-	var wv = camera_get_view_width(cam);
-	var hv = camera_get_view_height(cam);
-	camera_set_view_size(cam,wv*2,hv*2);
-    x = mouse_x - wv/2;
-    y = mouse_y - hv/2;
-    camera_set_view_pos(cam,x,y);
-    zoom -= 1;
-    }
+if mouse_wheel_up() then zoom_in();
+if mouse_wheel_down() then zoom_out();
     
 // UI KEYBOARD EVENTS
 // Create Parent
